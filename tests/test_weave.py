@@ -14,12 +14,14 @@ NTSC = get_format("ntsc")
 
 
 def solid(height, width, colour):
+    """An image of one colour."""
     image = np.zeros((height, width, 3), np.uint8)
     image[:] = colour
     return image
 
 
 def square(height, width, offset):
+    """A black image with a white square ``offset`` pixels right of centre."""
     image = np.zeros((height, width, 3), np.uint8)
     image[
         height // 3 : height // 2, width // 2 + offset - 8 : width // 2 + offset + 8

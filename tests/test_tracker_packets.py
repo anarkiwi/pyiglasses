@@ -25,16 +25,19 @@ COOKED = [4000, -5000, 6000, 1000, -1000]
 
 
 def rotation_x(angle):
+    """The rotation matrix about the x axis."""
     cos, sin = np.cos(angle), np.sin(angle)
     return np.array([[1, 0, 0], [0, cos, -sin], [0, sin, cos]])
 
 
 def rotation_y(angle):
+    """The rotation matrix about the y axis."""
     cos, sin = np.cos(angle), np.sin(angle)
     return np.array([[cos, 0, sin], [0, 1, 0], [-sin, 0, cos]])
 
 
 def rotation_z(angle):
+    """The rotation matrix about the z axis."""
     cos, sin = np.cos(angle), np.sin(angle)
     return np.array([[cos, -sin, 0], [sin, cos, 0], [0, 0, 1]])
 

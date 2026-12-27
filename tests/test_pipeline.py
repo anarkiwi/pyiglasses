@@ -10,10 +10,12 @@ from pyiglasses.weave import Geometry
 
 
 def field_centroid(image, channel):
+    """Where one colour channel's bright square sits across the image."""
     return centroid(image[..., channel].mean(0))
 
 
 def first_frame(path):
+    """The first decoded frame of a video file, as float RGB."""
     with av.open(str(path)) as container:
         for frame in container.decode(video=0):
             return to_rgb(frame).astype(float)

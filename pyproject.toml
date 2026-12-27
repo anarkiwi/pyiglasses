@@ -46,3 +46,4 @@ target-version = ["py312"]
 extension-pkg-allow-list = ["av"]
 disable = ["too-many-locals", "too-many-arguments", "too-many-instance-attributes", "too-few-public-methods", "duplicate-code", "too-many-positional-arguments"]
 max-line-length = 100
+no-docstring-rgx = "^(_|test_)"

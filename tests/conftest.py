@@ -12,9 +12,12 @@ import os
 for _pool in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(_pool, "1")
 
+# pylint: disable=wrong-import-position
 import av
 import numpy as np
 import pytest
+
+# pylint: enable=wrong-import-position
 
 SOURCE_FRAMES = 6
 
