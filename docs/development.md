@@ -10,7 +10,7 @@ The only runtime dependencies are:
 * **pyserial** - the head tracker transport. Nothing else in the package imports it, and
   it is imported lazily, so the video tools work whether or not a serial port exists.
 
-Development extras (`pytest`, `pytest-xdist`, `pytest-cov`, `black`, `pylint`) come from
+Development extras (`pytest`, `pytest-xdist`, `pytest-cov`, `black`, `pylint`, `pysayme`) come from
 the `dev` optional dependency group:
 
 ```sh
@@ -51,8 +51,19 @@ The pylint configuration lives in `pyproject.toml`: line length 100, with a smal
 size and duplication checks disabled. Unused imports and unused variables are not
 disabled and must be fixed.
 
+## Duplicates
+
+```sh
+pysayme check --behaviour
+```
+
+[pysayme](https://github.com/anarkiwi/pysayme) fails on code that copies a dependency or
+another project function, and on loops numpy replaces. Its settings are in
+`[tool.pysayme]` in `pyproject.toml`.
+
 ## CI
 
 `.github/workflows/ci.yml` runs the test suite on Python 3.11, 3.12 and 3.13 on
-ubuntu-latest, plus a separate job running `black --check .` and `pylint pyiglasses`.
+ubuntu-latest, plus a separate job running `black --check .`, `pylint pyiglasses` and
+`pysayme check --behaviour`.
 Dependabot (`.github/dependabot.yml`) checks pip and GitHub Actions dependencies weekly.

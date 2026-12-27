@@ -12,9 +12,12 @@ import os
 for _pool in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(_pool, "1")
 
+# pylint: disable=wrong-import-position
 import av
 import numpy as np
 import pytest
+
+# pylint: enable=wrong-import-position
 
 SOURCE_FRAMES = 6
 
@@ -25,6 +28,12 @@ def eye_image(height, width, offset, colour):
     top, left = height // 3, width // 3 + offset
     image[top : top + height // 4, left : left + width // 6] = colour
     return image
+
+
+def centroid(profile):
+    """Where the bright part of a brightness profile sits along it."""
+    profile = np.clip(profile - profile.max() * 0.5, 0, None)
+    return float((profile * np.arange(len(profile))).sum() / profile.sum())
 
 
 def write_video(path, frames, rate=24, audio=False):

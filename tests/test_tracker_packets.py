@@ -25,16 +25,19 @@ COOKED = [4000, -5000, 6000, 1000, -1000]
 
 
 def rotation_x(angle):
+    """The rotation matrix about the x axis."""
     cos, sin = np.cos(angle), np.sin(angle)
     return np.array([[1, 0, 0], [0, cos, -sin], [0, sin, cos]])
 
 
 def rotation_y(angle):
+    """The rotation matrix about the y axis."""
     cos, sin = np.cos(angle), np.sin(angle)
     return np.array([[cos, 0, sin], [0, 1, 0], [-sin, 0, cos]])
 
 
 def rotation_z(angle):
+    """The rotation matrix about the z axis."""
     cos, sin = np.cos(angle), np.sin(angle)
     return np.array([[cos, -sin, 0], [sin, cos, 0], [0, 0, 1]])
 
@@ -135,21 +138,23 @@ def test_find_packets_on_a_short_buffer_finds_nothing():
     assert find_packets(b"\x00" * 32, 8).size == 0
 
 
-def test_euler_fields_convert_to_degrees():
-    angles, magnetic = decode_angles([EULER], DataMode.EULER)
-    assert magnetic is None
-    assert angles[0][0] == pytest.approx(1000 * DEGREES_PER_UNIT)
+@pytest.mark.parametrize(
+    "fields, mode, absent, first",
+    [
+        (EULER, DataMode.EULER, 1, 1000 * DEGREES_PER_UNIT),
+        (COOKED, DataMode.RAW, 0, 4000 / FIXED_ONE),
+    ],
+)
+def test_each_mode_decodes_only_its_own_reading(fields, mode, absent, first):
+    """Euler packets give angles in degrees and no magnetic vector; raw the reverse."""
+    decoded = decode_angles([fields], mode)
+    assert decoded[absent] is None
+    assert decoded[1 - absent][0][0] == pytest.approx(first)
 
 
 def test_the_yaw_sign_correction_is_applied():
     angles, _ = decode_angles([EULER], DataMode.EULER, yaw_sign=-1)
     assert angles[0][0] == pytest.approx(-1000 * DEGREES_PER_UNIT)
-
-
-def test_raw_mode_has_no_angles():
-    angles, magnetic = decode_angles([COOKED], DataMode.RAW)
-    assert angles is None
-    assert magnetic[0][0] == pytest.approx(4000 / FIXED_ONE)
 
 
 def test_samples_carry_their_fields_and_angles():
