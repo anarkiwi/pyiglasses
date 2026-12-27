@@ -31,7 +31,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
       - name: pytest
-        run: pytest
+        run: pytest -p no:pysayme
 
   lint:
     runs-on: ubuntu-latest
@@ -49,3 +49,10 @@ jobs:
         run: black --check .
       - name: pylint
         run: pylint pyiglasses
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/pysayme
+          key: pysayme-${{ runner.os }}-${{ hashFiles('pyproject.toml') }}
+          restore-keys: pysayme-${{ runner.os }}-
+      - name: pysayme
+        run: pysayme check --behaviour

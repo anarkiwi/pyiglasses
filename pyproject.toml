@@ -18,7 +18,7 @@ classifiers = [
 dependencies = ["av>=12", "numpy>=1.24", "pyserial>=3.5"]
 
 [project.optional-dependencies]
-dev = ["pytest", "pytest-xdist", "pytest-cov", "black", "pylint"]
+dev = ["pytest", "pytest-xdist", "pytest-cov", "black", "pylint", "pysayme>=0.15"]
 
 [project.scripts]
 iglasses = "pyiglasses.cli:main"
@@ -32,6 +32,12 @@ include = ["pyiglasses*"]
 [tool.pytest.ini_options]
 addopts = "-n auto --cov=pyiglasses --cov-report=term-missing --cov-fail-under=85"
 testpaths = ["tests"]
+
+[tool.pysayme]
+roots = ["pyiglasses", "tests"]
+strict-roots = true
+strict-reasons = true
+vectorize = true
 
 [tool.black]
 target-version = ["py312"]
