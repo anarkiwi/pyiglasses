@@ -1,8 +1,8 @@
 """End to end: a stereo source in, a field sequential file out."""
 
 import av
-import numpy as np
 import pytest
+from conftest import centroid
 
 from pyiglasses.color import to_rgb
 from pyiglasses.pipeline import VideoSource, encode_stereo
@@ -10,9 +10,7 @@ from pyiglasses.weave import Geometry
 
 
 def field_centroid(image, channel):
-    profile = image[..., channel].mean(0)
-    profile = np.clip(profile - profile.max() * 0.5, 0, None)
-    return float((profile * np.arange(len(profile))).sum() / profile.sum())
+    return centroid(image[..., channel].mean(0))
 
 
 def first_frame(path):
@@ -34,7 +32,7 @@ def test_packed_source_becomes_field_sequential(tmp_path, sbs_source, disparity)
 
 
 def test_frame_rate_is_conformed_to_the_output_clock(tmp_path, sbs_source):
-    """Six frames of 24 fps material fill a quarter second of 29.97 fps output."""
+    """The source keeps its duration when conformed to the output frame rate."""
     result = encode_stereo(
         sbs_source, tmp_path / "pal.mkv", video_format="pal", profile="ffv1"
     )

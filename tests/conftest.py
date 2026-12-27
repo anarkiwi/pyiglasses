@@ -27,6 +27,12 @@ def eye_image(height, width, offset, colour):
     return image
 
 
+def centroid(profile):
+    """Where the bright part of a brightness profile sits along it."""
+    profile = np.clip(profile - profile.max() * 0.5, 0, None)
+    return float((profile * np.arange(len(profile))).sum() / profile.sum())
+
+
 def write_video(path, frames, rate=24, audio=False):
     """Write RGB frames to a lossless file, optionally with a tone."""
     with av.open(str(path), "w") as container:

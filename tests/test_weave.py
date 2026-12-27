@@ -4,6 +4,7 @@ from fractions import Fraction
 
 import numpy as np
 import pytest
+from conftest import centroid
 
 from pyiglasses.formats import get_format
 from pyiglasses.resample import apply_matrix, resample_matrix
@@ -26,23 +27,15 @@ def square(height, width, offset):
     return image
 
 
-def centroid(profile):
-    profile = np.clip(profile - profile.max() * 0.5, 0, None)
-    return float((profile * np.arange(len(profile))).sum() / profile.sum())
-
-
-def test_left_eye_owns_the_even_lines():
-    weaver = FieldWeaver((240, 320), Fraction(4, 3), NTSC)
+@pytest.mark.parametrize("swap_eyes", [False, True])
+def test_the_first_eye_owns_the_even_lines(swap_eyes):
+    """The left eye comes first unless the eyes are swapped."""
+    weaver = FieldWeaver((240, 320), Fraction(4, 3), NTSC, swap_eyes=swap_eyes)
     frame = weaver(solid(240, 320, (255, 0, 0)), solid(240, 320, (0, 0, 255)))
     assert frame.shape == (480, 720, 3)
-    assert frame[0::2, :, 0].mean() > 200 and frame[0::2, :, 2].mean() < 10
-    assert frame[1::2, :, 2].mean() > 200 and frame[1::2, :, 0].mean() < 10
-
-
-def test_swap_eyes_puts_the_right_eye_first():
-    weaver = FieldWeaver((240, 320), Fraction(4, 3), NTSC, swap_eyes=True)
-    frame = weaver(solid(240, 320, (255, 0, 0)), solid(240, 320, (0, 0, 255)))
-    assert frame[0::2, :, 2].mean() > 200
+    even, odd = (2, 0) if swap_eyes else (0, 2)
+    assert frame[0::2, :, even].mean() > 200 and frame[0::2, :, odd].mean() < 10
+    assert frame[1::2, :, odd].mean() > 200 and frame[1::2, :, even].mean() < 10
 
 
 def test_fields_are_sampled_on_their_own_grid():

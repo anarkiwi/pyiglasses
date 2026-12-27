@@ -207,15 +207,13 @@ class _AudioWriter:
         )
 
     def write(self, frame):
-        """Resample and encode one audio frame."""
+        """Resample and encode one audio frame; ``None`` flushes the resampler."""
         for resampled in self.resampler.resample(frame):
             for packet in self.stream.encode(resampled):
                 self.container.mux(packet)
 
     def close(self):
         """Flush the resampler and the audio encoder."""
-        for resampled in self.resampler.resample(None):
-            for packet in self.stream.encode(resampled):
-                self.container.mux(packet)
+        self.write(None)
         for packet in self.stream.encode():
             self.container.mux(packet)
